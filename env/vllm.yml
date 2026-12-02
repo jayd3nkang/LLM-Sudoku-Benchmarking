@@ -1,0 +1,13 @@
+# GPU env for running open models (vLLM server + run.py).
+#   conda env create -f env/vllm.yml
+#   conda activate vllm
+name: vllm
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - vllm
+      - openai
+      - huggingface_hub
