@@ -1,39 +1,55 @@
-12/1 versions: 
+## Update — 12/1
 
-**Currently, only open-source models: 
-**gpt-oss-20b (OpenAI) -->	reasoning	
-Qwen3.8-27B, thinking on (Alibaba) -->	reasoning	
-Qwen3.8-27B, thinking off -->	non-reasoning	
-Llama-3.1-8B-Instruct (Meta) -->	non-reasoning	
+### Models (open-source only for now)
 
-**Four different types of prompts: 
-**1. zeroshot: puzzle + rules in plain English, one answer (the paper's prompt)
-2. logic: same, plus the rules as logic formulas, all at once, one answer
-3. staged: the same rules + formulas, but one rule per turn over 4 turns
-4. logic_multi: all rules + formulas in turn 1, then 3 turns of "check and fix your grid"
+| Model | Provider | Type |
+|---|---|---|
+| gpt-oss-20b | OpenAI | reasoning |
+| Qwen3.8-27B (thinking on) | Alibaba | reasoning |
+| Qwen3.8-27B (thinking off) | Alibaba | non-reasoning |
+| Llama-3.1-8B-Instruct | Meta | non-reasoning |
 
+Reasoning models are capped at **32k tokens per turn**. Some models think longer than others (and sometimes hit the cap), so the same ceiling is applied to all of them to keep the comparison fair.
 
-**File/code explanations: 
-**
-Creating dataset
-sudoku.py --> HW3 Z3 solver: solves puzzles and checks a puzzle has exactly one solution (Jayden's implementation)
-rater.py -->	labels a puzzle's difficulty by the human techniques needed to solve it (easy → fiendish+)
-build_dataset.py -->	makes the 2,400 puzzles: random grid, then erase numbers while keeping one solution, then rate difficulty
-build_dataset.sh -->	Slurm job that runs build_dataset.py on the HPC
-select_testset.py	--> picks the balanced test sets (200 open / 100 frontier) from the 2,400 (like have some easy, some medium, some hard...)
+### Prompting methods
 
-Model running
-prompts.py --> the text of every prompt (zeroshot, logic, staged, logic_multi, explain)
-run.py --> sends each puzzle to a model with one method, and saves the replies + scores
-run_open_model.sh	--> Slurm GPU job helper file: starts the model with vLLM (conda env), then runs run.py for each method
-run_z3.sh	--> Slurm CPU job helper file: runs the Z3 baseline
+| Method | What the model gets | Turns |
+|---|---|---|
+| `zeroshot` | Puzzle + rules in plain English (the paper's prompt) | 1 |
+| `logic` | Same, plus the rules as logic formulas, all at once | 1 |
+| `staged` | Same rules + formulas, introduced one rule per turn | 4 |
+| `logic_multi` | All rules + formulas in turn 1, then 3 turns of "check and fix your grid" | 4 |
 
-Scoring results
-score.py --> finds the final grid in a reply and scores it (full, cell, row, column and box accuracy, etc.)
-rescore.py --> rescores the saved replies after a scoring fix, without rerunning models
-summarize.py --> prints the results tables (--by stage, --by tier, --turns)
-compare.py --> significance test between two methods on the same puzzles (more used to see baseline Z3 vs LLM performance)
+### Files
 
-Frontier models and open-source models have different testing sets. They are different to reduce costs. 
-Reasoning models had a cap of 32k token per turn - some thought more and longer (sometimes hitting the max) so in order to make it fair, I incorporated a ceiling 
+**Building the dataset**
 
+| File | Purpose |
+|---|---|
+| `sudoku.py` | HW3 Z3 solver: solves puzzles and checks that a puzzle has exactly one solution |
+| `rater.py` | Labels a puzzle's difficulty by the human techniques needed to solve it (easy → fiendish+) |
+| `build_dataset.py` | Makes the 2,400 puzzles: random full grid → erase numbers while keeping a unique solution → rate difficulty |
+| `build_dataset.sh` | Slurm job that runs `build_dataset.py` on the HPC |
+| `select_testset.py` | Picks balanced test sets across difficulty tiers (200 for open models, 100 for frontier models) from the 2,400 |
+
+**Running models**
+
+| File | Purpose |
+|---|---|
+| `prompts.py` | Text of every prompt (`zeroshot`, `logic`, `staged`, `logic_multi`, `explain`) |
+| `run.py` | Sends each puzzle to a model with one method; saves the replies and scores |
+| `run_open_model.sh` | Slurm GPU job: starts the model with vLLM (conda env), then runs `run.py` for each method |
+| `run_z3.sh` | Slurm CPU job: runs the Z3 baseline |
+
+**Scoring**
+
+| File | Purpose |
+|---|---|
+| `score.py` | Extracts the final grid from a reply and scores it (full-grid, cell, row, column, box accuracy, etc.) |
+| `rescore.py` | Rescores saved replies after a scoring fix, without rerunning models |
+| `summarize.py` | Prints results tables (`--by stage`, `--by tier`, `--turns`) |
+| `compare.py` | Significance test between two methods on the same puzzles (mainly Z3 baseline vs. LLMs) |
+
+### Notes
+
+- Open and frontier models use **different test sets** (200 vs. 100 puzzles) to keep frontier API costs down, so their numbers aren't directly comparable puzzle-for-puzzle.
