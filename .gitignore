@@ -1,3 +1,10 @@
 logs/
 __pycache__/
 *.pyc
+# scoring & results logs [we will add the final version if necessary]
+*.bak
+ratings/*.csv
+results/archive/
+
+# personal notes
+/todos
