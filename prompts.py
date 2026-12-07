@@ -10,6 +10,8 @@ Prompts for every LLM method.
                         every turn. (Givens come in turn 1, since there's nothing to
                         update without the puzzle; in encode_puzzle they come last.)
   logic_multi (control) `logic` prompt in turn 1, then 3 turns of "check and fix".
+  zeroshot_multi        `zeroshot` prompt in turn 1, then 3 turns of "check and fix" (no formulas).
+  logic_only            rules given ONLY as formulas, no natural-language rule sentences, 1 turn.
                         Same number of turns as `staged`, without the gradual rules.
   explain               step-by-step explanation in a fixed, machine-checkable format.
 
@@ -160,6 +162,41 @@ def logic_multi(puzzle):
     return msgs
 
 
+# ---------------------------------------------------------------- more controls
+# zeroshot_multi: the plain-English zeroshot prompt, then 3x "check and fix" (no formulas).
+#   logic_multi vs zeroshot_multi isolates the formulas in the multi-turn setting.
+CHECK_NL = """Check your grid against the rules above: each number from 1 to 9 exactly once in every row, every column, and every 3×3 box, and the pre-filled cells unchanged. If any rule is violated, fix the grid. Provide the 9×9 grid only, as nine lines of nine space-separated integers."""
+
+
+def zeroshot_multi(puzzle):
+    msgs = [zeroshot(puzzle)] + [CHECK_NL] * 3
+    msgs[-1] += "\nThis is the final check, so this grid is your final answer."
+    return msgs
+
+
+# logic_only: the rules ONLY as formulas (no natural-language rule sentences), 1 turn.
+#   logic_only vs logic isolates the natural-language rules; vs zeroshot, the format.
+LOGIC_ONLY = """Task Description: You are given an incomplete 9×9 grid puzzle. Fill in the empty cells (represented by 0s) with numbers from 1 to 9 so that every formula below is true.
+Important: Do not use any code to solve this puzzle. Solve this puzzle using logical reasoning and only provide the final grid.
+
+{variables}
+
+{constraints}
+
+{input_format}
+Problem to Solve:
+{grid}
+{output_only}"""
+
+
+def logic_only(puzzle):
+    blocks = [f"Constraint {n + 1}:\n{formula}" for n, (_, _, formula) in enumerate(CONSTRAINTS)]
+    blocks.append(f"Constraint {len(CONSTRAINTS) + 1}:\n{givens_formula(puzzle)}")
+    return LOGIC_ONLY.format(variables=VARIABLES, constraints="\n\n".join(blocks),
+                             input_format=INPUT_FORMAT, grid=grid_text(puzzle),
+                             output_only=OUTPUT_ONLY)
+
+
 # ---------------------------------------------------------------- explanations
 EXPLAIN = """Task Description: You are given an incomplete 9×9 Sudoku grid. The objective is to fill in the empty cells (represented by 0s) with numbers from 1 to 9 while following these rules:
 {rules}
@@ -176,5 +213,5 @@ def explain(puzzle):
     return EXPLAIN.format(rules=RULES_NL, input_format=INPUT_FORMAT, grid=grid_text(puzzle))
 
 
-SINGLE_TURN = {"zeroshot": zeroshot, "logic": logic, "explain": explain}
-MULTI_TURN = {"staged": staged, "logic_multi": logic_multi}
+SINGLE_TURN = {"zeroshot": zeroshot, "logic": logic, "logic_only": logic_only, "explain": explain}
+MULTI_TURN = {"staged": staged, "logic_multi": logic_multi, "zeroshot_multi": zeroshot_multi}

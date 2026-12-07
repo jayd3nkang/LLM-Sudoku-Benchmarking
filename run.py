@@ -7,6 +7,8 @@ Methods:
   logic     method 2, single prompt with logic formulas
   staged    method 4, one constraint family per turn, grid scored after every turn
   logic_multi  control for staged: all rules in turn 1, then 3x "check and fix"
+  zeroshot_multi  plain-English prompt, then 3x "check and fix" (no formulas)
+  logic_only      rules as formulas only (no English rule sentences), single prompt
   explain   step-by-step explanation (for the explanation analysis)
 
 Any OpenAI-compatible endpoint works: a vLLM server on the cluster, OpenAI,
@@ -129,7 +131,8 @@ def out_path(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--method", required=True,
-                    choices=["z3", "zeroshot", "logic", "staged", "logic_multi", "explain"])
+                    choices=["z3", "zeroshot", "logic", "logic_only", "staged",
+                             "logic_multi", "zeroshot_multi", "explain"])
     ap.add_argument("--model", default=None)
     ap.add_argument("--base-url", default="http://localhost:8000/v1")
     ap.add_argument("--api-key-env", default="OPENAI_API_KEY")

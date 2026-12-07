@@ -1,10 +1,10 @@
 """
-Summarize results/raw/*.jsonl into tables. --> output
+Summarize results/raw/*.jsonl into tables.
 
-  python summarize.py --> overall table, one row per model x method
-  python summarize.py --by stage  --> split by givens stage 
-  python summarize.py --by tier --> split by difficulty tier
-  python summarize.py --turns --> staged method: scores after each turn
+  python summarize.py                    # overall table, one row per model x method
+  python summarize.py --by stage         # split by givens stage
+  python summarize.py --by tier          # split by difficulty tier
+  python summarize.py --turns            # staged method: scores after each turn
 """
 import argparse, glob, json, os
 from collections import defaultdict
@@ -20,7 +20,8 @@ def metric(r, m):
         return any(t.get("finish_reason") == "length" for t in r.get("turns", []))
     return r["final"].get(m, False)
 TURN_NAMES = {"staged": ["cell", "+rows", "+cols", "+boxes"],
-              "logic_multi": ["all", "check1", "check2", "check3"]}
+              "logic_multi": ["all", "check1", "check2", "check3"],
+              "zeroshot_multi": ["all", "check1", "check2", "check3"]}
 
 
 def load(pattern):
