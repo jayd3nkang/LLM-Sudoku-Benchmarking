@@ -1,0 +1,17 @@
+model,method,n,full_correct,mean_tokens,p_vs_zeroshot,max_tokens,model_defaults
+gpt-oss-20b,zeroshot,200,0.865,11544,,32768,True
+gpt-oss-20b,logic,200,0.835,12294,0.361594608053565,32768,True
+gpt-oss-20b,staged,200,0.915,21992,0.09873714670538902,32768,True
+gpt-oss-20b,logic_multi,200,0.965,25062,3.5881996154785156e-05,32768,True
+Qwen think,zeroshot,200,0.83,17397,,32768,True
+Qwen think,logic,200,0.84,17485,0.8505540192127228,32768,True
+Qwen think,staged,200,0.755,46442,0.04438416098714981,32768,True
+Qwen think,logic_multi,200,0.92,39781,0.0021024015732109547,32768,True
+Qwen no-think,zeroshot,200,0.385,14887,,32768,False
+Qwen no-think,logic,200,0.42,14651,0.18924713134765625,32768,False
+Qwen no-think,staged,200,0.18,8036,5.88897819397971e-11,32768,False
+Llama 8B,zeroshot,200,0.0,222,,4096,False
+Llama 8B,logic,200,0.0,182,1.0,4096,False
+Llama 8B,staged,200,0.0,812,1.0,4096,False
+DeepSeek 14B,zeroshot,200,0.035,25152,,32768,True
+DeepSeek 14B,logic_multi,200,0.015,77220,0.2890625,32768,True
