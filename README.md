@@ -11,8 +11,8 @@ Extends Maiya et al. (Findings of ACL 2025), *Explaining Puzzle Solutions in Nat
 | Qwen3.8-27B (thinking on) | Alibaba | reasoning (effort: medium) | 32k |
 | DeepSeek-R1-Distill-Qwen-14B | DeepSeek | reasoning | 32k |
 | Qwen3.8-27B (thinking off) | Alibaba | non-reasoning | 32k |
-| Llama-3.1-8B-Instruct | Meta | non-reasoning | 4k |
-| Mistral-7B-Instruct-v0.3 | Mistral AI | non-reasoning | 4k |
+| Llama-3.1-8B-Instruct | Meta | non-reasoning | 32k |
+| Mistral-7B-Instruct-v0.3 | Mistral AI | non-reasoning | 32k |
 
 - **Token cap:** reasoning models tend to keep trying and backtracking on hard puzzles, so every reasoning model gets the same 32k-token budget per turn to keep the comparison fair. Llama and Mistral answer directly, so 4k is plenty for them.
 - **Sampling:** reasoning models use each model's recommended settings; non-reasoning models use the paper's settings (temperature 0, top-p 0.5).
